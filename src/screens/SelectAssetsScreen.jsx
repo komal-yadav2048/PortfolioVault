@@ -1,76 +1,82 @@
-import { useState, useEffect } from 'react'
-import { Search, X, ChevronDown, Plus, Check } from 'lucide-react'
-import { mockAPI, ASSET_FILTER_HIERARCHY } from '../api/mockData'
-import AssetCard from '../components/AssetCard'
-import FilterBottomSheet from '../components/FilterBottomSheet'
-import CategoryFilter from '../components/CategoryFilter'
+import { useState, useEffect } from "react";
+import { Search, X, ChevronDown, Plus, Check } from "lucide-react";
+import { mockAPI } from "../api/mockData";
+import AssetCard from "../components/AssetCard";
+import FilterBottomSheet from "../components/FilterBottomSheet";
+import CategoryFilter from "../components/CategoryFilter";
 
-const MAX_SELECTIONS = 10
+const MAX_SELECTIONS = 10;
 
-export default function SelectAssetsScreen({ onViewAssets, initialSelectedAssets = [] }) {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
-  const [selectedInstruments, setSelectedInstruments] = useState([])
-  const [assets, setAssets] = useState([])
-  const [selectedAssets, setSelectedAssets] = useState(initialSelectedAssets)
-  const [isLoading, setIsLoading] = useState(true)
-  const [showFilterSheet, setShowFilterSheet] = useState(false)
-  const [showViewMore, setShowViewMore] = useState(false)
+export default function SelectAssetsScreen({
+  onViewAssets,
+  initialSelectedAssets = [],
+}) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedInstruments, setSelectedInstruments] = useState([]);
+  const [assets, setAssets] = useState([]);
+  const [selectedAssets, setSelectedAssets] = useState(initialSelectedAssets);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showFilterSheet, setShowFilterSheet] = useState(false);
+  const [showViewMore, setShowViewMore] = useState(false);
 
-  const visibleAssetCount = showViewMore ? assets.length : 10
-  const PROGRESS_BAR_WIDTH = Math.min((selectedAssets.length / MAX_SELECTIONS) * 100, 100)
+  const visibleAssetCount = showViewMore ? assets.length : 10;
+  const PROGRESS_BAR_WIDTH = Math.min(
+    (selectedAssets.length / MAX_SELECTIONS) * 100,
+    100,
+  );
 
   useEffect(() => {
-    fetchAssets()
-  }, [selectedCategory, selectedInstruments, searchQuery])
+    fetchAssets();
+  }, [selectedCategory, selectedInstruments, searchQuery]);
 
   const fetchAssets = async () => {
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       const filters = {
         category: selectedCategory,
         instruments: selectedInstruments,
         search: searchQuery,
-      }
-      const data = await mockAPI.fetchAssets(filters)
-      setAssets(data)
+      };
+      const data = await mockAPI.fetchAssets(filters);
+      setAssets(data);
     } catch (error) {
-      console.error('Error fetching assets:', error)
+      console.error("Error fetching assets:", error);
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
 
   const handleToggleAsset = (asset) => {
-    setSelectedAssets(prev => {
-      const isSelected = prev.some(a => a.id === asset.id)
+    setSelectedAssets((prev) => {
+      const isSelected = prev.some((a) => a.id === asset.id);
       if (isSelected) {
-        return prev.filter(a => a.id !== asset.id)
+        return prev.filter((a) => a.id !== asset.id);
       } else {
         if (prev.length >= MAX_SELECTIONS) {
-          return prev
+          return prev;
         }
-        return [...prev, asset]
+        return [...prev, asset];
       }
-    })
-  }
+    });
+  };
 
   const handleClearSearch = () => {
-    setSearchQuery('')
-  }
+    setSearchQuery("");
+  };
 
   const handleRemoveInstrumentFilter = (instrument) => {
-    setSelectedInstruments(prev => prev.filter(i => i !== instrument))
-  }
+    setSelectedInstruments((prev) => prev.filter((i) => i !== instrument));
+  };
 
   const handleClearAllFilters = () => {
-    setSelectedInstruments([])
-    setSelectedCategory('')
-  }
+    setSelectedInstruments([]);
+    setSelectedCategory("");
+  };
 
   const isAssetSelected = (assetId) => {
-    return selectedAssets.some(a => a.id === assetId)
-  }
+    return selectedAssets.some((a) => a.id === assetId);
+  };
 
   return (
     <div className="min-h-screen bg-white flex flex-col max-w-md mx-auto">
@@ -111,13 +117,13 @@ export default function SelectAssetsScreen({ onViewAssets, initialSelectedAssets
               <X className="w-4 h-4" />
             </button>
           )}
-          
+
           <CategoryFilter
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
           />
 
-          {selectedInstruments.map(instrument => (
+          {selectedInstruments.map((instrument) => (
             <button
               key={instrument}
               onClick={() => handleRemoveInstrumentFilter(instrument)}
@@ -128,23 +134,26 @@ export default function SelectAssetsScreen({ onViewAssets, initialSelectedAssets
             </button>
           ))}
 
-         {selectedCategory && selectedInstruments.length === 0 && <button
-            onClick={() => setShowFilterSheet(true)}
-            className="flex-shrink-0 px-3 py-1.5 border border-gray-300 rounded-full text-sm flex items-center gap-1"
-          >
-            <span className="w-4 h-4 flex items-center justify-center">
-              <span className="block w-3 h-3 border-2 border-current rounded-full"></span>
-            </span>
-            Instrument
-            <ChevronDown className="w-4 h-4" />
-          </button> }
+          {selectedCategory && selectedInstruments.length === 0 && (
+            <button
+              onClick={() => setShowFilterSheet(true)}
+              className="flex-shrink-0 px-3 py-1.5 border border-gray-300 rounded-full text-sm flex items-center gap-1"
+            >
+              <span className="w-4 h-4 flex items-center justify-center">
+                <span className="block w-3 h-3 border-2 border-current rounded-full"></span>
+              </span>
+              Instrument
+              <ChevronDown className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 
       {/* Asset List */}
       <div className="flex-1 overflow-y-auto px-4 pb-24">
         <div className="text-sm text-gray-500 mb-4 mt-2">
-        <span className="font-semibold text-black">Funds</span> ({assets.length})
+          <span className="font-semibold text-black">Funds</span> (
+          {assets.length})
         </div>
 
         {isLoading ? (
@@ -152,23 +161,24 @@ export default function SelectAssetsScreen({ onViewAssets, initialSelectedAssets
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
           </div>
         ) : assets.length === 0 ? (
-          <div className="text-center py-12 text-gray-500">
-            No funds found
-          </div>
+          <div className="text-center py-12 text-gray-500">No funds found</div>
         ) : (
           <>
             <div className="space-y-3">
-              {assets.slice(0, visibleAssetCount).map(asset => (
+              {assets.slice(0, visibleAssetCount).map((asset) => (
                 <AssetCard
                   key={asset.id}
                   asset={asset}
                   isSelected={isAssetSelected(asset.id)}
                   onToggle={() => handleToggleAsset(asset)}
-                  disabled={!isAssetSelected(asset.id) && selectedAssets.length >= MAX_SELECTIONS}
+                  disabled={
+                    !isAssetSelected(asset.id) &&
+                    selectedAssets.length >= MAX_SELECTIONS
+                  }
                 />
               ))}
             </div>
-            
+
             {assets.length > 10 && !showViewMore && (
               <button
                 onClick={() => setShowViewMore(true)}
@@ -184,14 +194,13 @@ export default function SelectAssetsScreen({ onViewAssets, initialSelectedAssets
       {/* Bottom CTA */}
       {selectedAssets.length > 0 && (
         <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto p-4 bg-white border-t border-gray-200 safe-bottom">
-            {/* top progress bar */}
-            <div className="absolute top-0 left-0 h-[3px] w-full bg-gray-200">
+          {/* top progress bar */}
+          <div className="absolute top-0 left-0 h-[3px] w-full bg-gray-200">
             <div
-                className="h-full bg-green-500 transition-all duration-300"
-                style={{ width: `${PROGRESS_BAR_WIDTH}%` }}
-
+              className="h-full bg-green-500 transition-all duration-300"
+              style={{ width: `${PROGRESS_BAR_WIDTH}%` }}
             />
-            </div>
+          </div>
           <button
             onClick={() => onViewAssets(selectedAssets)}
             className="w-full bg-primary text-white mb-3 py-3.5 px-6 rounded-full font-medium flex items-center justify-center gap-2 active:bg-primary-dark transition-colors"
@@ -214,5 +223,5 @@ export default function SelectAssetsScreen({ onViewAssets, initialSelectedAssets
         />
       )}
     </div>
-  )
+  );
 }
